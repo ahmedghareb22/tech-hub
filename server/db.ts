@@ -1,6 +1,17 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import {
+  InsertUser,
+  users,
+  articles,
+  videos,
+  recommendations,
+  roadmaps,
+  articleLikes,
+  bookmarks,
+  chatSessions,
+  featuredContent,
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +100,166 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ─── Articles ────────────────────────────────────────────────────────────────
+export async function getPublishedArticles(limit = 10, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .where(eq(articles.isPublished, true))
+    .orderBy(desc(articles.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getFeaturedArticles(limit = 5) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(articles)
+    .where(and(eq(articles.isPublished, true), eq(articles.isFeatured, true)))
+    .orderBy(desc(articles.createdAt))
+    .limit(limit);
+}
+
+export async function getArticleBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(articles)
+    .where(eq(articles.slug, slug))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ─── Videos ──────────────────────────────────────────────────────────────────
+export async function getPublishedVideos(limit = 10, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(videos)
+    .where(eq(videos.isPublished, true))
+    .orderBy(desc(videos.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getFeaturedVideos(limit = 5) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(videos)
+    .where(and(eq(videos.isPublished, true), eq(videos.isFeatured, true)))
+    .orderBy(desc(videos.createdAt))
+    .limit(limit);
+}
+
+// ─── Recommendations ─────────────────────────────────────────────────────────
+export async function getRecommendations(
+  specialization?: string,
+  level?: string,
+  limit = 20,
+  offset = 0
+) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions = [eq(recommendations.isPublished, true)];
+
+  if (specialization) {
+    conditions.push(eq(recommendations.specialization, specialization as any));
+  }
+  if (level) {
+    conditions.push(eq(recommendations.level, level as any));
+  }
+
+  return db
+    .select()
+    .from(recommendations)
+    .where(and(...conditions))
+    .orderBy(desc(recommendations.isFeatured), desc(recommendations.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+// ─── Roadmaps ─────────────────────────────────────────────────────────────────
+export async function getPublishedRoadmaps(limit = 10) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(roadmaps)
+    .where(eq(roadmaps.isPublished, true))
+    .orderBy(asc(roadmaps.order), desc(roadmaps.createdAt))
+    .limit(limit);
+}
+
+export async function getRoadmapBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(roadmaps)
+    .where(eq(roadmaps.slug, slug))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ─── Featured Content ────────────────────────────────────────────────────────
+export async function getFeaturedContent() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select().from(featuredContent).orderBy(asc(featuredContent.position));
+}
+
+// ─── Chat Sessions ───────────────────────────────────────────────────────────
+export async function getChatSession(sessionId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(chatSessions)
+    .where(eq(chatSessions.sessionId, sessionId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createChatSession(sessionId: string, userId?: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  await db.insert(chatSessions).values({
+    sessionId,
+    userId,
+    messages: [],
+  });
+
+  return getChatSession(sessionId);
+}
+
+export async function updateChatMessages(sessionId: string, messages: any[]) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(chatSessions)
+    .set({ messages, updatedAt: new Date() })
+    .where(eq(chatSessions.sessionId, sessionId));
+}
