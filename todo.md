@@ -1,25 +1,25 @@
 # Tech Hub - TODO
 
 ## Phase 1: Database Schema & Backend
-- [ ] Design and create database schema (articles, videos, recommendations, roadmaps, community posts, chatbot)
-- [ ] Create tRPC routers for all features
+- [x] Design and create database schema (articles, videos, recommendations, roadmaps, community posts, chatbot)
+- [x] Create tRPC routers for all features
 - [ ] Implement admin procedures with role-based access
 - [ ] Set up LLM chatbot endpoint with streaming
 - [ ] Set up periodic content refresh heartbeat
 
 ## Phase 2: Global Layout & Design System
-- [ ] Setup global CSS variables (dark/light theme, color palette, fonts)
-- [ ] Build main navigation with language switcher and theme toggle
+- [x] Setup global CSS variables (dark/light theme, color palette, fonts)
+- [x] Build main navigation with language switcher and theme toggle
 - [ ] Build footer component
-- [ ] Setup i18n (Arabic/English) context
-- [ ] Setup animation utilities with framer-motion
+- [x] Setup i18n (Arabic/English) context
+- [x] Setup animation utilities with framer-motion
 
 ## Phase 3: Home Page
-- [ ] Hero section with animated particles/gradient and CTA
-- [ ] Featured content section with auto-refresh
+- [x] Hero section with animated particles/gradient and CTA
+- [x] Featured content section with auto-refresh
 - [ ] Stats/highlights section
-- [ ] Featured roadmaps preview
-- [ ] Latest articles preview
+- [x] Featured roadmaps preview
+- [x] Latest articles preview
 
 ## Phase 4: Recommendations Section
 - [ ] Filter by specialization (Frontend, Backend, DevOps, AI, etc.)
